@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image CRUD</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Image Gallery</h1>
+            <button id="add-btn" class="btn primary">Add New Image</button>
+        </header>
+
+        <div id="upload-modal" class="modal hidden">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h2 id="modal-title">Upload Image</h2>
+                <form id="image-form">
+                    <input type="hidden" id="image-id">
+                    <div class="form-group">
+                        <label for="title">Title</label>
+                        <input type="text" id="title" name="title" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea id="description" name="description"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="image">Image File</label>
+                        <input type="file" id="image" name="image" accept="image/*">
+                    </div>
+                    <button type="submit" class="btn primary">Save</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="gallery" class="gallery-grid">
+            <!-- Images will be loaded here -->
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+
+</html>
