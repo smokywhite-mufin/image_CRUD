@@ -79,6 +79,7 @@ application.get('/api/images', (request, response) => {
 
 // Upload a new image
 application.post('/api/images', uploadMiddleware.single('image'), (request, response) => {
+    console.log('ff')
     if (!request.file) {
         return response.status(400).json({ error: 'No image uploaded' });
     }
