@@ -51,6 +51,16 @@ function createImageCardElement(image) {
     return cardDiv;
 }
 
+// --- Helper: Convert File to Base64 ---
+function convertFileToBase64(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = error => reject(error);
+    });
+}
+
 // --- Modal Handling ---
 
 addButton.onclick = () => {
@@ -76,24 +86,40 @@ function resetFormFields() {
 
 // --- Form Submission ---
 
-imageForm.onsubmit = (event) => {
+imageForm.onsubmit = async (event) => {
     event.preventDefault();
 
     const imageId = imageIdInput.value;
-    const formData = new FormData();
-    formData.append('title', titleInput.value);
-    formData.append('description', descriptionInput.value);
+    const title = titleInput.value;
+    const description = descriptionInput.value;
+    let imageBase64 = null;
 
+    // If a file is selected, convert it to Base64
     if (imageFileInput.files[0]) {
-        formData.append('image', imageFileInput.files[0]);
+        try {
+            imageBase64 = await convertFileToBase64(imageFileInput.files[0]);
+        } catch (error) {
+            console.error('Error converting file to Base64:', error);
+            return;
+        }
     }
+
+    // Prepare JSON payload
+    const payload = {
+        title: title,
+        description: description,
+        image: imageBase64 // This will be null if no new file is selected (for updates)
+    };
 
     const requestMethod = imageId ? 'PUT' : 'POST';
     const requestUrl = imageId ? `${API_URL}/${imageId}` : API_URL;
 
     fetch(requestUrl, {
         method: requestMethod,
-        body: formData
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
     })
         .then(response => {
             if (!response.ok) throw new Error('Network response was not ok');
@@ -131,7 +157,7 @@ window.deleteImage = (imageId) => {
         })
             .then(response => {
                 if (response.ok) {
-                    fetchAndDisplayImages(); // get 재요청
+                    fetchAndDisplayImages();
                 } else {
                     alert('Failed to delete image');
                 }
